@@ -45,8 +45,9 @@ Four findings explain most of it:
    usage came from requests carrying more than 200,000. Threads were compacted 25 times in the week: 17 by hand, at a
    median of 416,000 tokens, and 8 automatically, at a median of 959,000 (three of the eight at 200,000 to 240,000). The reason: these models have a 1 million token
    window, and Claude Code by default compacts at about 967,000 tokens (documented,
-   [model config](https://code.claude.com/docs/en/model-config)). T3 Code's "Auto-compact after" setting is empty on
-   this Mac, so nothing compacts a thread earlier unless someone does it by hand.
+   [model config](https://code.claude.com/docs/en/model-config)). T3 Code's "Auto-compact after" setting was empty on
+   this Mac when this was measured (set to 300000 on 2026-11-24), so nothing compacted a thread earlier unless someone
+   did it by hand.
 2. **Every thread and every delegated child thread starts with about 70,000 tokens** before anyone types. That is 29%
    of all the context re-read in the week. About 325 Claude child agents were started in the week, most of them
    delegated threads, and each paid for most of its start at the cache-write price (on the one fresh thread examined,
@@ -200,8 +201,8 @@ on the owner's Mac.
   expires, for threads of 200,000 tokens or more.
 - **Children can run on a leaner setup.** T3 Code supports a second Claude provider instance with its own configuration
   folder, environment variables and launch arguments ("Use a separate Claude config directory for each account. This
-  also works for named presets", documented, T3 Code). `delegate_task` can target an instance by its id (source, as
-  read by the researcher). A lean instance with no synced plugin sets could start 25,000 to 30,000 tokens lighter. The
+  also works for named presets…", documented, T3 Code). `delegate_task` can target an instance by its id (source, as
+  read by the researcher). A lean instance with no synced plugin sets could start 25,000 to 30,000 tokens lighter (the researcher's estimate). The
   price: a separate configuration folder does not load the owner's global rules file or plugins unless they are copied
   in, and it needs its own sign-in. Worth a trial, not a quick switch.
 
@@ -264,8 +265,10 @@ researcher). The thread that produced this guide ran at high.
 - Anthropic reports that `/doctor prompt-audit`, which removes instructions written for older models, cut cost by 9% on
   Opus 5.5 (as read by the researcher, not re-checked).
 - Changing something at the front of the prompt mid-thread is expensive: on a 100,000-token conversation Anthropic
-  measured up to $1.26 for editing the system prompt against $0.026 for putting the same update in a message (as read
-  by the researcher, not re-checked).
+  measured up to $1.26 on Fable 5.1 ($0.50 on Opus 5.5) for editing the system prompt against $0.026 ($0.020) for
+  putting the same update in a message (documented,
+  [optimizing for cost](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence),
+  checked 2026-11-29).
 
 ## Trial: a lean setup for child agents (2026-11-24)
 
@@ -296,7 +299,8 @@ What a lean child gives up: the pstack and superpowers skills, memory capture by
 frontend-design skills, and the claude.ai connectors and plugin sets. A child that needs one of those should run on the
 default instance. pstack runs stay on the default instance.
 
-What it is worth: about 20,600 fewer tokens on every request a child makes, and about 16,000 fewer written when it
+What it is worth: about 20,600 fewer tokens on every request a child makes (measured before setting 3;
+about 9,300 since, see "What was applied"), and about 16,000 fewer written when it
 starts. If every Claude child used it, that is roughly 2 to 4% of the measured week at list prices. It is a small,
 safe saving, and smaller than compacting earlier or moving long threads off Fable.
 
@@ -353,9 +357,9 @@ several heavy plugins. On the other three harnesses, trimming the single configu
 
 | Provider (2026-11-20 to 2026-11-27, one Mac) | Requests | Avg context | Fresh startup (median) | Cache hit | Best move |
 |---|---:|---:|---:|---:|---|
-| Antigravity (Gemini 4 Neon & others) | 4,439 | 206,996 | 43,249 (16,361 native subagent) | 93.2% | Do not make a second instance; update T3 Code for lazy MCP tools, default to `medium`/`high` instead of `xhigh`, and compact manually around 200k–250k. |
+| Antigravity (Gemini 4 Neon & others) | 4,439 | 206,996 | 43,249 (16,361 native subagent) | 93.2% | Do not make a second instance; update T3 Code for lazy MCP tools, default to `medium`/`high` instead of `xhigh`, and compact manually around 200k–250k (our default). |
 | Codex (`gpt-6.2-astra` / `sol`) | 347 | 67,782 | 28,564 → **24,727** after change | 92.6% | Disable unused plugins directly in `~/.codex/config.toml` instead of cloning an instance. |
-| Grok (`grok-4.7`) | 25 turns | — | — | 88.5% | Keep `~/.grok/AGENTS.md` as a short Grok-only footer and disable unused inherited MCP servers in `~/.grok/config.toml`. |
+| Grok (`grok-4.7`) | 25 turns (7 days) | — | — | 88.5% (36 turns, all-time) | Keep `~/.grok/AGENTS.md` as a short Grok-only footer and disable unused inherited MCP servers in `~/.grok/config.toml`. |
 
 ### What actually drives Antigravity / Gemini 4 Neon usage
 
@@ -370,7 +374,8 @@ several heavy plugins. On the other three harnesses, trimming the single configu
   200,000 tokens, 1,046 requests passed 300,000, and sessions reached 511,925 (Neon's documented 512K Antigravity
   window) with 0 compactions. T3 Code's `autoCompactWindow` and `idleCompaction` are Claude-only
   ([providers-claude.md](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-claude.md)). Use `/compact`
-  manually or hand off around 200,000–250,000 tokens ([Compact command](https://antigravity.google/docs/commands/compact)).
+  manually or hand off around 200,000–250,000 tokens (default: our choice, not a documented threshold;
+  [Compact command](https://antigravity.google/docs/commands/compact)).
 - **Eager T3 MCP tools inflated startup, now fixed upstream (`source`):** T3 Code previously listed ~74–82 MCP tools
   upfront (~50 KB) on Antigravity ACP, which pushed fresh T3 sessions from ~23.8k to ~43.2k tokens (measured here).
   [T3 Code PR #39362](https://github.com/pingdotgg/t3code/pull/39362) (merged 2026-11-27) adds a `deferred-proxy` mode
@@ -378,8 +383,8 @@ several heavy plugins. On the other three harnesses, trimming the single configu
   Updating T3 Code applies that cut to every Antigravity thread without a second instance.
 - **The cache cliff on this Mac is past 15 minutes idle, not 1 minute (measured here):** viral X reports from earlier
   CLI builds (`1.5.11`–`1.5.12`) claimed Neon's cache fell to ~9% after 1 minute and missed 65% at 300–500k (reported on
-  X). Across 3,328 Neon calls here on Antigravity ACP `1.5.15`, cache hit stayed **90–94%** up through 15 minutes
-  (91.6% at 5–15 minutes) and **96.8%** at 300–512k, falling sharply only **past 15 minutes idle** (40.2% hit, 58.8%
+  X). Across 3,328 Neon calls here on Antigravity ACP `1.5.15`, cache hit stayed **84–94%** up through 15 minutes
+  (84.5% at 2–5 minutes, 91.6% at 5–15 minutes) and **96.8%** at 300–512k, falling sharply only **past 15 minutes idle** (40.2% hit, 58.8%
   zero-cache misses). Avoid waking a large Neon thread after more than 15 minutes idle.
 - **Global rules file size cap (`documented`):** Antigravity truncates any rule file over 24,000 bytes on line
   boundaries ([Antigravity rules](https://antigravity.google/docs/rules)). Keep a symlinked global rules file safely
