@@ -10,9 +10,12 @@ and `README.md` claim. It is a record: do not edit it. A later check goes in a n
   most 15 citations each.
 - One Claude Sonnet 5.5 lead re-opened the guide line and the source for every claim that was not "OK", and marked it
   CONFIRMED, PARTLY or WRONG. Only claims the lead CONFIRMED were applied to the guides, in the same pull request.
-- The lead overturned 17 of the 41 grouped non-OK Haiku claims (WRONG: the guide was fine).
-- Not opened: arxiv.org returned 403 to the lead, so the wording of arXiv 2611.29916, 2601.20404 and 2611.13709 rests
-  on the Haiku agents' reads of the abstracts and on the earlier research files.
+- The lead reported "17 of 41" grouped non-OK Haiku claims as overturned (WRONG: the guide was fine), but its own list
+  holds 16, and one of those (33 of 184) was later found to rest on a source the lead could not open (below). So 15 of
+  41 stand as overturned.
+- arxiv.org returned 403 to the lead, so the wording of arXiv 2611.29916, 2601.20404 and 2611.13709 rests on the Haiku
+  agents' reads of the abstracts and on the earlier research files. After the lead finished, the main thread fetched
+  the 2611.29916 abstract itself (see the proposals).
 
 ## Confirmed and applied
 
@@ -62,8 +65,20 @@ These need the owner's call or a source the repo does not hold.
   different things (Haiku requests against tool calls). Say what each counts.
 - README.md:5, "researched on 2026-11-24", while the README includes 2026-11-27 and 2026-11-28 work.
 - Habit 6, "a parent at 400,000 tokens pays that on every wake": an example, unlabelled.
-- Lead question: docs/repo-layout.md:34-36 (Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists) was not
-  re-opened against the memory page.
+- docs/repo-layout.md:278, dependency rules "stayed broken": the arXiv 2611.29916 abstract (fetched by the main thread
+  on 2026-11-29) says "nearly all stayed broken". The research file (repo-layout-sources-neon-round3.md:101) agrees with
+  the guide. Proposal: "nearly all stayed broken". Not applied, because the lead did not confirm it.
+- Lead question, answered: docs/repo-layout.md:34-36 (Claude Code reads `AGENTS.md` by itself only when no `CLAUDE.md`
+  exists). The main thread opened code.claude.com/docs/en/memory on 2026-11-29, and it backs the line. It does not
+  clash with the edit at :32, which says Claude Code reads `AGENTS.md` through the import in this setup.
+
+## Unchecked Haiku claims
+
+The lead did not open these, so they are neither confirmed nor overturned: the ADR "see table" line; the kellegous and
+JetBrains wording; the microcompact label; the label on "No published before/after on X"; `merge.renameLimit`; the
+label on OpenAI's ~100-line figure; habit 1's "500 to 900 requests" and "~100k" (unlabelled, and they need the owner's
+transcripts or a "default" label); "both researchers found nothing" (research/token-use-sources-neon.md:213); and the
+paraphrase of `~/.claude/CLAUDE.md` at docs/token-use.md:229.
 
 ## Overturned (the guide was right)
 
@@ -72,5 +87,4 @@ results appending to the parent (code.claude.com prompt-caching page); the setti
 `/doctor prompt-audit` 9% (claude.dev/blog/what-a-task-costs-on-opus-5-5, one 44-ticket benchmark); "under 1%" of reads
 (31M ÷ 4.3B ≈ 0.7%); the Haz date; the reset note; the five CLAUDE.md pointers; the Nx label; the claudeLean 2× cache
 write; 31 files / 14 modules, the 3-hour 89-file change, and "never both in one unverifiable diff" (all in
-research/repo-layout-x-grok.md); "four accounts" (research/repo-layout-x-grok-round2.md:97); 33 of 184 "stayed broken"
-(research/repo-layout-sources-neon-round3.md:101).
+research/repo-layout-x-grok.md); "four accounts" (research/repo-layout-x-grok-round2.md:97).
