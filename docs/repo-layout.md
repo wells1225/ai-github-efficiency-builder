@@ -19,7 +19,7 @@ overview file did not help them find the right files any sooner. In the study's 
 files made agents slightly less successful and 20 to 23% more expensive, and hand-written ones helped a little. The
 revised version (September 2026) is blunter: neither kind generally improves success, and both raise cost by over 20% on
 average (measured, ETH Zurich and LogicStar.ai, arXiv 2602.11988). Another study points the other way on speed: with an
-`AGENTS.md`, runs were about 29% faster and wrote about 17% fewer output tokens (measured, arXiv 2601.20404, 10
+`AGENTS.md`, runs took about 29% less time and wrote about 17% fewer output tokens (measured, arXiv 2601.20404, 10
 repositories, 124 pull requests). So a rules file is not free, and every line has to earn its place. What the tool
 makers recommend is a short, hand-written file that says how to check the work, plus checks that fail when a rule is
 broken. So the standard
@@ -29,7 +29,8 @@ below is mostly about commands and checks, and only a little about folders.
 
 ### 1. One short rules file, written by hand
 
-- `AGENTS.md` at the root. It is the shared format that Claude Code, Codex, Cursor, Amp, Devin and Copilot read, and
+- `AGENTS.md` at the root. It is the shared format that Codex, Cursor, Amp, Devin and Copilot read (Claude Code reads it through the
+  import below), and
   that Gemini CLI and Aider read after one line of configuration (documented, [agents.md](https://agents.md/)).
 - Beside it, a `CLAUDE.md` whose only line is `@AGENTS.md`. Claude Code reads `AGENTS.md` by itself only when no
   `CLAUDE.md` or `CLAUDE.local.md` exists in the folder or above it, so one without the import silently hides the rules (documented,
@@ -86,8 +87,10 @@ When a custom lint rule fails, make its message say how to fix it. The agent rea
 - `.gitignore` covers build output and caches. Claude's searches respect it (documented,
   [large codebases](https://code.claude.com/docs/en/large-codebases)).
 - Generated or vendored code that is checked in needs deny rules in `.claude/settings.json`, for example
-  `"Read(./**/vendor/**/*)"` and `"Read(./**/*.generated.*)"` (documented, same page). These rules do not stop a shell
-  command from opening the file.
+  `"Read(./**/vendor/**/*)"` and `"Read(./**/*.generated.*)"` (documented, same page). These rules cover Claude's file tools and
+  the Bash file commands it recognizes (`cat`, `head`, `grep`, `find`) when a denied path is an argument. They do not
+  cover subprocesses that open files themselves, and a recursive `grep` or `find` over a parent folder can still list
+  denied files.
 - Other tools have their own files: `.cursorignore`, `.geminiignore`, `.aiderignore` (documented by each tool). Add one
   only for a tool that is used on the repo.
 
@@ -235,14 +238,15 @@ A second round on X dug into the leads above and looked for new ones. The main a
   needed about two extra tool calls per run, and no agent repaired the rules file. Correcting the line removed the
   wasted work, and deleting it prevented most of it (measured, Mehtiyev and others,
   [arXiv 2611.09802](https://arxiv.org/abs/2611.09802), 2026-11-06). So correct a wrong line. Deleting it is second
-  best. Do not add a warning beside it.
+  best. Do not add a warning beside it (our advice, opinion; the paper did not test
+  warnings).
 - **A short rules file, measured.** On one documentation site, a rules file of about 50 lines took fully correct runs
   from 7 of 9 to 9 of 9 and cut tokens by 36% and cost by 26% (measured, Agentic AI Foundation blog, 2026-11-11, a small
   test: three tasks, 18 runs, one agent). The author notes the agent then checked little else, so the file has to stay
   true.
 - **A public example of the shape.** Supabase's root `AGENTS.md` is about 77 lines: the layout in a few lines, the exact
   commands, the generated files that must not be edited by hand, and a pointer to the skills folder (documented, the
-  file itself). Next.js keeps a 531-line file with a command for every test mode, which is the long-file side of the
+  file itself). Next.js keeps a file of about 530 lines with a command for every test mode, which is the long-file side of the
   disagreement below.
 - **Codex stops loading rules files at 32 KiB in total,** reading from the root down (documented, OpenAI). A long root
   file can leave no room for the nested file nearest the work.
@@ -295,7 +299,7 @@ workers-sdk, Expo, Electron, Tuist, Sentry, Rust, React Native, Nx and Claude Co
 - **Most give the command for one test and warn against running the whole suite.**
 - **Most name the generated folders that must never be edited by hand.**
 - **Two shapes work.** A short root file with many nested ones (Tuist: 82 lines at the root and 245 nested files; VS
-  Code: a 7-line pointer), or a long root runbook (Next.js: 532 lines; Electron: 346). Eight of the 16 include a folder
+  Code: a 7-line pointer), or a long root runbook (Next.js: about 530 lines; Electron: 346). Eight of the 16 include a folder
   map despite the evidence against it. The better ones use a table from task to path, not a description of every folder.
 
 ### Apple and Expo projects
@@ -309,7 +313,7 @@ workers-sdk, Expo, Electron, Tuist, Sentry, Rust, React Native, Nx and Claude Co
 - **Xcode: let the agent build and test through Xcode.** In Xcode, Settings, Intelligence, Model Context Protocol, set
   "Allow External Agents to Use Xcode Tools". Then run `claude mcp add --transport stdio xcode -- xcrun mcpbridge`, or
   `codex mcp add xcode -- xcrun mcpbridge` for Codex (documented, Apple, "Giving external agents access to Xcode").
-- **Expo: follow the rules Expo ships.** Its own template `AGENTS.md` (43 lines) says: install packages with
+- **Expo: follow the rules Expo ships.** Its own template `AGENTS.md` (41 lines on 2026-11-29) says: install packages with
   `npx expo install`, read the versioned docs and `llms.txt` instead of trusting memory, keep routes in `src/app/` and
   everything else outside it, and never create or hand-edit `ios/` and `android/` when Expo generates them (source,
   the template file).

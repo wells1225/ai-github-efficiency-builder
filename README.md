@@ -70,7 +70,8 @@ multiplied by the size of the thread.
 What the measurement found:
 
 - Threads grow very large: 139 of 337 sessions passed 400,000 tokens. Nothing compacts a thread automatically until
-  Claude Code's default of about 967,000 tokens, because T3 Code's "Auto-compact after" setting is empty.
+  Claude Code's default of about 967,000 tokens, because T3 Code's "Auto-compact after" setting was empty when this was
+  measured (it was set to 300000 on 2026-11-24).
 - Every thread and every delegated child thread starts with about 70,000 tokens before anyone types. About 325 child
   agents were started in the week.
 - Fable costs twice what Opus does for output and cache writes, and made a little over half of the cost. On the Ultra
@@ -95,8 +96,8 @@ Habits for every thread:
    tokens). Hand off long tasks at about 200,000 tokens.
 2. Send independent tool calls together. Each extra turn re-reads the whole thread.
 3. Start a child agent only when it earns its 70,000-token start.
-4. Stop a review loop after 3 rounds and ask the owner. Loops here ran 4 to 9. Anthropic capped its own at 3 and saw
-   pull requests needing five or more rounds fall from 8.9% to 1.5%.
+4. Stop a review loop after 3 rounds and ask the owner. Loops here ran 4 to 9. Anthropic capped its own at 3 and added
+   diff-only re-review; pull requests needing five or more rounds fell from 8.9% to 1.5%.
 5. Do not wake a large idle thread for a small message.
 6. Filter large JSON, API and `gh` output (`--jq`, `jq`) and long logs before they enter the thread; search large files
    for the specific thing (`rg`) and read only the matching range.
@@ -109,7 +110,7 @@ Habits for every thread:
   Fable). For Antigravity (Gemini 4 Neon), Codex and Grok, trimming the single setup works better:
   - **Antigravity / Gemini 4 Neon (measured here, 2026-11-20 to 2026-11-27):** 46% of calls ran at `xhigh` and 70.9% of
     context was over 200,000 with 0 compactions (T3's auto-compact settings are Claude-only). Default to `medium` or
-    `high`, compact manually around 200,000–250,000, avoid waking large threads after 15+ minutes idle (cache hit fell
+    `high`, compact manually around 200,000–250,000 (our choice), avoid waking large threads after 15+ minutes idle (cache hit fell
     from 91.6% to 40.2% past 15 minutes), and update T3 Code for lazy Antigravity MCP tools (PR #39362, merged
     2026-11-27). Keep symlinked global rules safely under Antigravity's 24,000-byte file cap.
   - **Codex:** turning off unused plugins directly in `~/.codex/config.toml` saved ~4,850 net startup tokens on review
